@@ -26,6 +26,12 @@ class Ticket(Base):
     subject: Mapped[str] = mapped_column(String(300))
     customer_email: Mapped[str] = mapped_column(String(320), index=True)
     language: Mapped[str] = mapped_column(String(8), default="en")  # "en" | "de"
+    # Triage results (Day 3, app.triage): stored so the inbox can filter
+    # and sort without re-classifying on every read.
+    topic: Mapped[str] = mapped_column(String(32), default="other", index=True)
+    # shipping | returns | invoice | damaged_item | address_change | other
+    urgency: Mapped[str] = mapped_column(String(16), default="normal", index=True)
+    # high | normal
     status: Mapped[str] = mapped_column(String(32), default="new", index=True)
     # new -> drafted -> approved -> sent | escalated
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
