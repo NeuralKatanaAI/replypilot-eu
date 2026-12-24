@@ -2,7 +2,9 @@
 
 Nothing auto-sends: drafts are created for human approval (Week 2 workflow).
 Day 3 adds triage: every ticket in the inbox carries topic, urgency and
-detected language from ``app.triage``.
+detected language from ``app.triage``. Day 4 adds the knowledge base:
+policy docs are chunked, embedded and searchable with their source, so
+Day 5's drafts can cite them.
 """
 
 from dataclasses import asdict
@@ -11,9 +13,13 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 
 from app.seed import DEMO_COMPANY, SEED_TICKETS
+from app.seed_kb import seeded_knowledge_base
 from app.triage import classify
 
-app = FastAPI(title="ReplyPilot EU", version="0.3.0")
+app = FastAPI(title="ReplyPilot EU", version="0.4.0")
+
+# Seeded with the demo company's policies; POST /kb/ingest adds more.
+knowledge_base = seeded_knowledge_base()
 
 
 @app.get("/health")
@@ -48,3 +54,22 @@ class TriageRequest(BaseModel):
 def triage_ticket(request: TriageRequest) -> dict:
     """Classify a single inbound message: topic, urgency, language, evidence."""
     return asdict(classify(request.subject, request.body))
+
+
+class IngestRequest(BaseModel):
+    title: str
+    language: str = "en"  # "en" | "de"
+    text: str
+
+
+@app.post("/kb/ingest")
+def ingest_document(request: IngestRequest) -> dict:
+    """Chunk + embed a policy document into the knowledge base."""
+    chunks = knowledge_base.ingest(request.title, request.language, request.text)
+    return {"source": request.title, "chunks": chunks}
+
+
+@app.get("/kb/search")
+def search_knowledge_base(q: str, k: int = 3) -> dict:
+    """Top-k policy chunks for a query, each with source and score."""
+    return {"query": q, "results": knowledge_base.search(q, k=k)}
