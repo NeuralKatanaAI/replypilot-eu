@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReplyPilot EU — Day 6 Inbox</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:#0b1020;color:#e8ecf8}
+header{display:flex;justify-content:space-between;align-items:center;padding:16px 22px;border-bottom:1px solid #26304d;background:#0e1530}
+.logo{font-weight:800;font-size:20px}.logo span{color:#7dd3fc}.sub{color:#93a4c7;font-size:13px}
+.pill{border:1px solid #33436e;border-radius:999px;padding:6px 12px;font-size:12px;color:#bcd0ff}
+main{display:grid;grid-template-columns:360px 1fr;min-height:calc(100vh - 69px)}
+aside{border-right:1px solid #26304d;padding:16px;background:#0d1429}
+h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#8fa3cc;margin:4px 0 12px}
+.ticket{width:100%;text-align:left;background:#141d38;color:#e8ecf8;border:1px solid #26345c;border-radius:14px;padding:13px;margin-bottom:10px;cursor:pointer}
+.ticket.active{border-color:#38bdf8;background:#16264a}.ticket b{display:block;font-size:14px;margin:5px 0 3px}.ticket p{margin:0;color:#a9b8da;font-size:13px;line-height:1.4}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:3px 8px;margin-right:5px}
+.urgent{background:#7f1d2d;color:#fecdd3}.billing{background:#713f12;color:#fde68a}.shipping{background:#164e63;color:#a5f3fc}.de{background:#312e81;color:#c7d2fe}.en{background:#14532d;color:#bbf7d0}
+section{padding:22px;max-width:920px}.card{background:#111a33;border:1px solid #26345c;border-radius:18px;padding:20px;margin-bottom:16px}
+.meta{color:#93a4c7;font-size:13px}.msg{font-size:16px;line-height:1.6}
+textarea{width:100%;min-height:150px;background:#0b1226;color:#eef2ff;border:1px solid #33436e;border-radius:12px;padding:14px;font:inherit;line-height:1.6}
+.cite{font-size:12px;color:#7dd3fc;background:#0c2233;border:1px solid #155e75;border-radius:10px;padding:9px 11px;margin-top:10px;line-height:1.5}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}button.act{border:0;border-radius:11px;padding:11px 18px;font-weight:700;cursor:pointer}
+.approve{background:#22c55e;color:#04150a}.edit{background:#38bdf8;color:#04121d}.reject{background:#1e293b;color:#fda4af;border:1px solid #7f1d2d!important}
+#status{font-weight:700;color:#86efac;min-height:22px}.audit{font-size:13px;color:#a9b8da;line-height:1.7}
+@media(max-width:800px){main{grid-template-columns:1fr}aside{border-right:0}}
+</style></head><body>
+<header><div><div class="logo">ReplyPilot <span>EU</span></div><div class="sub">Day 6 · Inbox UI · human approval, nothing auto-sends</div></div><div class="pill">🇪🇺 GDPR-first · EN / DE</div></header>
+<main>
+<aside><h2>Inbox · 3 open</h2><div id="list"></div><p class="meta">Triage from Day 3 · drafts + citations from Day 5</p></aside>
+<section>
+<div class="card"><div class="meta" id="meta"></div><h1 id="subject" style="font-size:22px;margin:8px 0"></h1><p class="msg" id="body"></p></div>
+<div class="card"><h2>AI draft — review before sending</h2>
+<textarea id="draft"></textarea>
+<div class="cite" id="cite"></div>
+<div class="actions"><button class="act approve" onclick="act('Approved ✓ — queued for human send')">Approve</button>
+<button class="act edit" onclick="document.getElementById('draft').focus();act('Editing — your changes will be audit-logged')">Edit</button>
+<button class="act reject" onclick="act('Rejected — draft discarded, ticket back to human')">Reject</button></div>
+<p id="status"></p></div>
+<div class="card"><h2>Audit trail</h2><div class="audit" id="audit">• Draft generated with citations<br>• AI disclosure attached to outgoing reply<br>• No auto-send — human approval required</div></div>
+</section></main>
+<script>
+const T=[
+{s:"Where is my order? It's been 6 days",from:"lena@example.de",lang:"DE",cat:"shipping",urg:"urgent",body:"Hallo, meine Bestellung #4821 sollte vor 3 Tagen ankommen. Können Sie mir sagen, wo sie ist?",draft:"Hallo Lena,\nvielen Dank für Ihre Nachricht. Ihre Bestellung #4821 ist unterwegs und sollte innerhalb von 2 Werktagen ankommen. Sie erhalten die Sendungsverfolgung per E-Mail.\n\nMit freundlichen Grüßen\nIhr Support-Team\n\n— Diese Antwort wurde mit KI-Unterstützung erstellt und von einem Menschen geprüft.",cite:"Sources: [1] Versandrichtlinie — Lieferung 3–5 Werktage · [2] Tracking-E-Mail Vorlage"},
+{s:"Charged twice for invoice #1093",from:"mark@example.co.uk",lang:"EN",cat:"billing",urg:"urgent",body:"Hi, I was charged twice for invoice #1093 this morning. Please refund the duplicate.",draft:"Hi Mark,\nThanks for flagging this. We've confirmed the duplicate charge on invoice #1093 and started a refund to your original payment method. It should appear within 5–10 business days.\n\nBest regards,\nSupport Team\n\n— Drafted with AI assistance, reviewed by a human.",cite:"Sources: [1] Billing policy — duplicate charges refunded in 5–10 business days · [2] Invoice #1093 record"},
+{s:"How do I export my data?",from:"sofia@example.eu",lang:"EN",cat:"shipping",urg:"",body:"Hello, under GDPR I'd like a copy of all data you hold about me. How does that work?",draft:"Hi Sofia,\nOf course — you can request a full export of your data at any time, and we'll provide it within 30 days as required by GDPR Article 15. Just confirm this email address and we'll start.\n\nBest regards,\nSupport Team\n\n— Drafted with AI assistance, reviewed by a human.",cite:"Sources: [1] Privacy policy — GDPR Art. 15 export within 30 days"}];
+let cur=0;
+function render(){document.getElementById('list').innerHTML=T.map((t,i)=>`<button class="ticket ${i==cur?'active':''}" onclick="pick(${i})"><span class="badge ${t.cat}">${t.cat}</span><span class="badge ${t.lang.toLowerCase()}">${t.lang}</span>${t.urg?'<span class="badge urgent">urgent</span>':''}<b>${t.s}</b><p>${t.from}</p></button>`).join('');
+const t=T[cur];meta.textContent=t.from+" · "+t.lang+" · "+t.cat;subject.textContent=t.s;body.textContent=t.body;draft.value=t.draft;cite.textContent=t.cite;status.textContent='';}
+function pick(i){cur=i;render()}
+function act(m){status.textContent=m;audit.innerHTML+="<br>• "+new Date().toLocaleTimeString()+" — "+m}
+render();
+</script></body></html>
